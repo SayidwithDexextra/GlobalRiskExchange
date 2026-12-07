@@ -50,6 +50,17 @@ export const TEAM: TeamMember[] = [
     ],
   },
   {
+    initials: "RN",
+    name: "Rodrigo N.",
+    role: "ADVISOR",
+    photo: "/team/rodrigo.svg",
+    bio: "Rodrigo is Senior Vice President and Head of International Trading at StoneX in Miami, where he oversees commodities trading. Before that he spent fifteen years at Cargill, where he led price risk solutions and sold hedges to growers, exporters and food companies across Latin America. At Dexetera he advises on agricultural hedging and opens doors to the hedgers who would use these markets.",
+    tags: ["StoneX", "Cargill", "Agricultural hedging"],
+    links: [
+      { kind: "linkedin", href: "https://www.linkedin.com/in/rodrigo-navarro-1a11352a/", label: "Rodrigo Navarro on LinkedIn" },
+    ],
+  },
+  {
     initials: "CH",
     name: "Cyril H.",
     role: "INVESTOR",
