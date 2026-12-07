@@ -11,6 +11,7 @@ export type TeamMember = {
   bio: string;
   tags: string[];
   photo?: string;
+  cardPhoto?: string; // portrait crop used by the carousel (falls back to photo)
   links: TeamLink[];
 };
 
@@ -65,6 +66,7 @@ export const TEAM: TeamMember[] = [
     name: "Cyril H.",
     role: "INVESTOR",
     photo: "/team/cyril-wide.jpg",
+    cardPhoto: "/team/cyril.jpg",
     bio: "Cyril helped invent how the internet knows where you are. He founded InfoSplit in 1999, patented core IP geolocation technology still used across the web, and sold the company to Quova in 2004. He went on to build Navizon, one of the first systems to locate phones from Wi-Fi and cell signals rather than GPS, and led Dexetera's friends and family round.",
     tags: ["InfoSplit", "Navizon"],
     links: [
