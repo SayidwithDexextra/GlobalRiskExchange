@@ -206,7 +206,11 @@ html.theme-anim *{transition:background-color .3s,border-color .3s,color .3s,fil
   backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);display:flex;flex-direction:column;gap:3px}
 .dx-team .tc-label b{font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:#fff}
 .dx-team .tc-label span{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.7)}
-.dx-team .tc-dots{display:flex;justify-content:center;gap:8px;margin:6px 0 30px}
+.dx-team .tc-dots{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}
+.dx-team .tc-play{height:34px;margin-bottom:12px;display:flex;justify-content:center;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .35s,transform .35s}
+.dx-team .tc-play.show{opacity:1;transform:none;pointer-events:auto}
+.dx-team .tc-play button{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--t2);font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s}
+.dx-team .tc-play button:hover{border-color:var(--green);color:var(--t1)}
 .dx-team .tc-dots button{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--line4);cursor:pointer;transition:width .45s cubic-bezier(.2,.7,.2,1),background .3s}
 .dx-team .tc-dots button.on{width:30px;background:var(--green)}
 .dx-team .tc-dots button:focus-visible{outline:2px solid var(--t1);outline-offset:3px}
