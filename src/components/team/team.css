@@ -177,3 +177,16 @@ html.theme-anim *{transition:background-color .3s,border-color .3s,color .3s,fil
 .dx-team .strip .acts{display:flex;gap:10px;flex-wrap:wrap}
 .dx-team .tsec{padding:8px 0 56px}
 @media (max-width:720px){.dx-team .hero.compact .hero-in{padding:120px 16px 48px} .dx-team .strip{padding:24px} .dx-team .strip .acts, .dx-team .strip .acts .btn{width:100%}}
+
+/* Team cards v3 (7 Dec 2026): four core members as a balanced 2x2 grid of side-by-side cards, so the
+   photo sits beside the bio instead of a fourth card orphaning on its own row. */
+.dx-team .team-core{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dx-team .pc-row{flex-direction:row}
+.dx-team .pc-row .pc-media{width:44%;height:auto;min-height:300px;flex:none}
+.dx-team .pc-row .pc-media img{object-position:50% 22%}
+.dx-team .pc-row .pc-id{left:18px;right:18px}
+.dx-team .pc-row .pc-body{padding:22px 24px 18px;gap:16px}
+.dx-team .pc-row .pc-foot{flex-direction:column;align-items:flex-start;gap:12px}
+.dx-team .pc-wide .pc-media{width:calc(22% - 4px)}
+@media (max-width:1000px){.dx-team .team-core{grid-template-columns:minmax(0,1fr)} .dx-team .pc-wide .pc-media{width:calc((100% - 16px) / 2)}}
+@media (max-width:720px){.dx-team .pc-wide .pc-media{width:auto} .dx-team .pc-row{flex-direction:column} .dx-team .pc-row .pc-media{width:auto;height:250px;min-height:0} .dx-team .pc-row .pc-body{padding:20px 22px 18px}}
