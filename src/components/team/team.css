@@ -190,3 +190,37 @@ html.theme-anim *{transition:background-color .3s,border-color .3s,color .3s,fil
 .dx-team .pc-wide .pc-media{width:calc(22% - 4px)}
 @media (max-width:1000px){.dx-team .team-core{grid-template-columns:minmax(0,1fr)} .dx-team .pc-wide .pc-media{width:calc((100% - 16px) / 2)}}
 @media (max-width:720px){.dx-team .pc-wide .pc-media{width:auto} .dx-team .pc-row{flex-direction:column} .dx-team .pc-row .pc-media{width:auto;height:250px;min-height:0} .dx-team .pc-row .pc-body{padding:20px 22px 18px}}
+
+/* Team carousel (7 Dec 2026): constant scroller, centre card in colour, bio below updates as each person passes centre. */
+.dx-team .tc{position:relative;z-index:3}
+.dx-team .tc-vp{--cw:224px;--ch:291px;position:relative;height:calc(var(--ch) + 96px);overflow:hidden;opacity:0;transition:opacity .8s ease;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.dx-team .tc-vp.ready{opacity:1}
+.dx-team .tc-card{--t:0;position:absolute;left:0;top:18px;width:var(--cw);height:var(--ch);border-radius:18px;overflow:hidden;background:var(--card2);cursor:pointer;will-change:transform;
+  border:1px solid color-mix(in srgb,var(--green) calc(var(--t)*55%),var(--line2));
+  box-shadow:0 34px 70px -28px rgba(74,222,128,calc(var(--t)*.45)),0 18px 40px -22px rgba(0,0,0,.8)}
+.dx-team .tc-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;display:block;user-select:none;-webkit-user-drag:none;
+  filter:grayscale(calc(1 - var(--t))) contrast(1.05) brightness(calc(.55 + .45*var(--t)))}
+.dx-team .tc-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.dx-team .tc-label{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;padding:10px 14px;border-radius:12px;background:rgba(14,14,15,.46);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);display:flex;flex-direction:column;gap:3px}
+.dx-team .tc-label b{font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.dx-team .tc-label span{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+.dx-team .tc-dots{display:flex;justify-content:center;gap:8px;margin:6px 0 30px}
+.dx-team .tc-dots button{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--line4);cursor:pointer;transition:width .45s cubic-bezier(.2,.7,.2,1),background .3s}
+.dx-team .tc-dots button.on{width:30px;background:var(--green)}
+.dx-team .tc-dots button:focus-visible{outline:2px solid var(--t1);outline-offset:3px}
+.dx-team .tc-desc{max-width:780px;margin:0 auto;min-height:250px;text-align:center}
+.dx-team .tc-desc-in{display:flex;flex-direction:column;align-items:center}
+.dx-team .tc-desc .role{margin-bottom:12px;animation:tcUp .6s cubic-bezier(.2,.7,.2,1) both}
+.dx-team .tc-name{font-size:42px;line-height:1.05;font-weight:600;letter-spacing:-.04em;color:var(--t1);overflow:hidden;padding-bottom:4px}
+.dx-team .tc-name span{display:inline-block;animation:tcName .75s cubic-bezier(.2,.8,.2,1) both .06s}
+.dx-team .tc-bio{margin-top:14px;font-size:16px;line-height:1.7;color:var(--t3);max-width:700px}
+.dx-team .tc-bio span{display:inline-block;white-space:pre;animation:tcWord .6s cubic-bezier(.2,.7,.2,1) both}
+.dx-team .tc-foot{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;animation:tcUp .6s cubic-bezier(.2,.7,.2,1) both}
+.dx-team .tc-foot .tags{justify-content:center}
+@keyframes tcUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes tcName{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
+@keyframes tcWord{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media (max-width:720px){.dx-team .tc-name{font-size:32px} .dx-team .tc-bio{font-size:14.5px} .dx-team .tc-desc{min-height:330px} .dx-team .tc-label{padding:8px 10px;left:8px;right:8px;bottom:8px} .dx-team .tc-label b{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.dx-team .tc-name span,.dx-team .tc-bio span,.dx-team .tc-foot,.dx-team .tc-desc .role{animation:none}}
