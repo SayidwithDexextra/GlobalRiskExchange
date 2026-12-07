@@ -42,10 +42,13 @@ function TeamCarousel() {
   const vpRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const st = useRef({ pos: N, paused: false, active: 0, jump: null as null | { from: number; to: number; t0: number } });
+  const [stopped, setStopped] = useState(false);
+  const st = useRef({ pos: N, paused: false, stopped: false, active: 0, jump: null as null | { from: number; to: number; t0: number } });
 
   const goTo = (member: number) => {
     const s = st.current;
+    s.stopped = true;
+    setStopped(true);
     const base = Math.round(s.pos);
     let d = (((member - base) % N) + N) % N;
     if (d > N / 2) d -= N;
@@ -76,7 +79,7 @@ function TeamCarousel() {
         const e = 1 - Math.pow(1 - k, 3);
         s.pos = s.jump.from + (s.jump.to - s.jump.from) * e;
         if (k >= 1) s.jump = null;
-      } else if (!s.paused && !reduce) {
+      } else if (!s.paused && !s.stopped && !reduce) {
         s.pos += dt / SECONDS_PER_CARD;
       }
       if (s.pos >= 2 * N) s.pos -= N;
@@ -158,6 +161,13 @@ function TeamCarousel() {
             onClick={() => goTo(k)}
           />
         ))}
+      </div>
+
+      <div className={stopped ? "tc-play show" : "tc-play"}>
+        <button type="button" onClick={() => { st.current.stopped = false; setStopped(false); }}>
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1l7 4-7 4z" /></svg>
+          Resume scrolling
+        </button>
       </div>
 
       <div className="tc-desc" aria-live="polite">
