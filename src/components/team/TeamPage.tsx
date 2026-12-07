@@ -7,11 +7,9 @@
 // or the same wrapper the Contact and Whitepaper pages use). Do not duplicate them here.
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { TEAM, type TeamLink, type TeamMember } from "./teamData";
+import { useEffect, useRef, useState } from "react";
+import { TEAM, type TeamLink } from "./teamData";
 
-const core = TEAM.filter((p) => p.role !== "INVESTOR");
-const backers = TEAM.filter((p) => p.role === "INVESTOR");
 import "./team.css";
 import "./route.css";
 
@@ -35,40 +33,157 @@ function SocialIcon({ kind }: { kind: TeamLink["kind"] }) {
   );
 }
 
-function MemberCard({ p, wide = false, row = false }: { p: TeamMember; wide?: boolean; row?: boolean }) {
+const SECONDS_PER_CARD = 4.5; // time for each person to travel one card-width, so also how often the bio changes
+const COPIES = 5;
+
+function TeamCarousel() {
+  const N = TEAM.length;
+  const items = Array.from({ length: COPIES * N }, (_, i) => TEAM[i % N]);
+  const vpRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const st = useRef({ pos: N, paused: false, active: 0, jump: null as null | { from: number; to: number; t0: number } });
+
+  const goTo = (member: number) => {
+    const s = st.current;
+    const base = Math.round(s.pos);
+    let d = (((member - base) % N) + N) % N;
+    if (d > N / 2) d -= N;
+    s.jump = { from: s.pos, to: base + d, t0: performance.now() };
+  };
+
+  useEffect(() => {
+    const vp = vpRef.current;
+    if (!vp) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W = 0, cw = 224, P = 244, raf = 0, last = performance.now();
+
+    const measure = () => {
+      W = vp.clientWidth;
+      cw = W < 560 ? 150 : W < 900 ? 188 : 224;
+      const gap = W < 560 ? 12 : 20;
+      P = cw + gap;
+      vp.style.setProperty("--cw", cw + "px");
+      vp.style.setProperty("--ch", Math.round(cw * 1.3) + "px");
+    };
+
+    const frame = (now: number) => {
+      const s = st.current;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (s.jump) {
+        const k = Math.min(1, (now - s.jump.t0) / 750);
+        const e = 1 - Math.pow(1 - k, 3);
+        s.pos = s.jump.from + (s.jump.to - s.jump.from) * e;
+        if (k >= 1) s.jump = null;
+      } else if (!s.paused && !reduce) {
+        s.pos += dt / SECONDS_PER_CARD;
+      }
+      if (s.pos >= 2 * N) s.pos -= N;
+      if (s.pos < N) s.pos += N;
+
+      for (let i = 0; i < items.length; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+        const d = i - s.pos, ad = Math.abs(d);
+        let t = 1 - Math.min(ad, 1);
+        t = t * t * (3 - 2 * t);
+        const x = W / 2 - cw / 2 + d * P;
+        const y = Math.min(ad, 3.4) * 18 - t * 6;
+        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(0.84 + 0.16 * t).toFixed(3)})`;
+        el.style.zIndex = String(Math.round(20 - ad * 3));
+        el.style.setProperty("--t", t.toFixed(3));
+        el.style.visibility = ad * P > W / 2 + cw ? "hidden" : "visible";
+      }
+
+      const r = Math.round(s.pos);
+      if (Math.abs(s.pos - r) < 0.3) {
+        const m = ((r % N) + N) % N;
+        if (m !== s.active) { s.active = m; setActive(m); }
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    measure();
+    addEventListener("resize", measure);
+    raf = requestAnimationFrame(frame);
+    vp.classList.add("ready");
+    return () => { removeEventListener("resize", measure); cancelAnimationFrame(raf); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const p = TEAM[active];
+  const words = p.bio.split(" ");
+
   return (
-    <article className={wide ? "pc pc-wide" : row ? "pc pc-row" : "pc"}>
-      <div className="pc-media">
-        {p.photo ? (
-          <img src={p.photo} alt={`Photo of ${p.name}`} loading="lazy" />
-        ) : (
-          <span className="pc-mono" aria-hidden="true">{p.initials}</span>
-        )}
-        <div className="pc-id">
+    <div className="tc">
+      <div
+        className="tc-vp"
+        ref={vpRef}
+        onMouseEnter={() => { st.current.paused = true; }}
+        onMouseLeave={() => { st.current.paused = false; }}
+        role="group"
+        aria-label="Dexetera team"
+      >
+        {items.map((m, i) => (
+          <div
+            className="tc-card"
+            key={i}
+            ref={(el) => { cardRefs.current[i] = el; }}
+            onClick={() => goTo(i % N)}
+            aria-hidden={i < N * 2 || i >= N * 3}
+          >
+            {m.photo ? (
+              <img src={m.cardPhoto ?? m.photo} alt={`Photo of ${m.name}`} draggable={false} />
+            ) : (
+              <span className="pc-mono" aria-hidden="true">{m.initials}</span>
+            )}
+            <div className="tc-label">
+              <b>{m.name}</b>
+              <span>{m.role}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="tc-dots" role="tablist" aria-label="Choose a team member">
+        {TEAM.map((m, k) => (
+          <button
+            key={m.name}
+            type="button"
+            role="tab"
+            aria-selected={k === active}
+            aria-label={m.name}
+            className={k === active ? "on" : ""}
+            onClick={() => goTo(k)}
+          />
+        ))}
+      </div>
+
+      <div className="tc-desc" aria-live="polite">
+        <div className="tc-desc-in" key={active}>
           <span className="role"><i aria-hidden="true" />{p.role}</span>
-          <h2>{p.name}</h2>
+          <h2 className="tc-name"><span>{p.name}</span></h2>
+          <p className="tc-bio">
+            {words.map((w, k) => (
+              <span key={k} style={{ animationDelay: `${180 + k * 16}ms` }}>{w} </span>
+            ))}
+          </p>
+          <div className="tc-foot" style={{ animationDelay: `${300 + words.length * 16}ms` }}>
+            <div className="tags">
+              {p.tags.map((tg) => <span className="tag" key={tg}>{tg}</span>)}
+            </div>
+            <div className="soc">
+              {p.links.map((l) => (
+                <a key={l.href} href={l.href} aria-label={l.label} target="_blank" rel="noopener noreferrer">
+                  <SocialIcon kind={l.kind} />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-      <div className="pc-body">
-        {p.bio ? <p className="bio">{p.bio}</p> : null}
-        {p.tags.length > 0 || p.links.length > 0 ? (
-          <div className="pc-foot">
-            <div className="tags">
-              {p.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
-            </div>
-            {p.links.length > 0 ? (
-              <div className="soc">
-                {p.links.map((l) => (
-                  <a key={l.href} href={l.href} aria-label={l.label} target="_blank" rel="noopener noreferrer">
-                    <SocialIcon kind={l.kind} />
-                  </a>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </article>
+    </div>
   );
 }
 
@@ -133,17 +248,7 @@ export default function TeamPage() {
 
       <div className="wrap">
         <section className="tsec">
-          <div className="team team-core">
-            {core.map((p) => <MemberCard key={p.name} p={p} row />)}
-          </div>
-          {backers.length > 0 ? (
-            <>
-              <div className="grp"><span>Backed by</span></div>
-              <div className="team-inv">
-                {backers.map((p) => <MemberCard key={p.name} p={p} wide />)}
-              </div>
-            </>
-          ) : null}
+          <TeamCarousel />
 
           <div className="strip">
             <div>
