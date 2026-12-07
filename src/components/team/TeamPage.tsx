@@ -35,9 +35,9 @@ function SocialIcon({ kind }: { kind: TeamLink["kind"] }) {
   );
 }
 
-function MemberCard({ p, wide = false }: { p: TeamMember; wide?: boolean }) {
+function MemberCard({ p, wide = false, row = false }: { p: TeamMember; wide?: boolean; row?: boolean }) {
   return (
-    <article className={wide ? "pc pc-wide" : "pc"}>
+    <article className={wide ? "pc pc-wide" : row ? "pc pc-row" : "pc"}>
       <div className="pc-media">
         {p.photo ? (
           <img src={p.photo} alt={`Photo of ${p.name}`} loading="lazy" />
@@ -133,8 +133,8 @@ export default function TeamPage() {
 
       <div className="wrap">
         <section className="tsec">
-          <div className="team">
-            {core.map((p) => <MemberCard key={p.name} p={p} />)}
+          <div className="team team-core">
+            {core.map((p) => <MemberCard key={p.name} p={p} row />)}
           </div>
           {backers.length > 0 ? (
             <>
