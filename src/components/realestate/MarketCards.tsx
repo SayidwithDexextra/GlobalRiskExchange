@@ -18,9 +18,8 @@ export function yoy(id: string) {
   const b = s[s.length - 1];
   return ((b.value - a.value) / a.value) * 100;
 }
-function monthLabel(d: string) {
-  const [y, m] = d.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, 15)).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+function yearLabel(d: string) {
+  return d.slice(0, 4);
 }
 
 export function Spark({ data, w = 220, h = 54, stroke = '#111', fill = 'rgba(0,0,0,.08)', sw = 1.6 }: { data: Pt[]; w?: number; h?: number; stroke?: string; fill?: string; sw?: number }) {
@@ -40,7 +39,7 @@ export function Spark({ data, w = 220, h = 54, stroke = '#111', fill = 'rgba(0,0
 
 /* Shared trading layer: a full-bleed line chart behind the card's copy, plus a
    bottom bar with % change by range and Long / Short buttons. */
-const RANGES: [string, number][] = [['1M', 1], ['6M', 6], ['1Y', 12], ['MAX', 0]];
+const RANGES: [string, number][] = [['1Y', 1], ['3Y', 3], ['5Y', 5], ['MAX', 0]];
 function sliceFor(id: string, back: number) {
   const s = RE_SERIES[id];
   return back === 0 ? s : s.slice(Math.max(0, s.length - 1 - back));
@@ -53,8 +52,7 @@ type Tone = { line: string; ink: string; bar: string; border: string };
 const DRAW_MS = 3600, TICK_MS = 650, LIVE_N = 48;
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 function shortMonth(d: string) {
-  const [y, m] = d.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, 15)).toLocaleString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }).replace(' ', " '");
+  return d.slice(0, 4);
 }
 /** Draws the real series once. After that the chart keeps moving: new points
     arrive at the right edge, the line scrolls left and the head dot pulses and
@@ -66,7 +64,7 @@ function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; t
   const gid = useId().replace(/:/g, '');
   const ref = useRef<SVGSVGElement>(null);
   const back = RANGES[r][1];
-  const data = sliceFor(id, back === 1 ? 3 : back); // 1M still draws the last quarter so the line has shape
+  const data = sliceFor(id, back === 1 ? 3 : back); // 1Y still draws the last few years so the line has shape
   const vals = data.map((d) => d.value);
   const rawLo = Math.min(...vals), rawHi = Math.max(...vals), span = rawHi - rawLo || 1;
 
@@ -81,7 +79,10 @@ function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; t
     // Live buffer: the last stretch of the real series, resampled, then extended by a gentle mean-reverting walk.
     const base = vals[vals.length - 1];
     const buf: number[] = [];
-    for (let i = 0; i < LIVE_N; i++) buf.push(vals[Math.round((i / (LIVE_N - 1)) * (vals.length - 1))]);
+    for (let i = 0; i < LIVE_N; i++) {
+      const x = (i / (LIVE_N - 1)) * (vals.length - 1), k0 = Math.floor(x);
+      buf.push(vals[k0] + (vals[Math.min(k0 + 1, vals.length - 1)] - vals[k0]) * (x - k0));
+    }
     let last = base, tickAt = 0, phase = 'draw';
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
@@ -178,111 +179,109 @@ function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; t
 
 const fmt0 = (n: number) => Math.round(n).toLocaleString('en-US');
 
-/* 1. Miami home prices: cream editorial */
-function CardMiami() {
-  const p = latest('MIXRSA');
-  return (
-    <div className="mk mk--cream">
-      <div className="mk__bar"><span>markets</span><b>MIAMI·HOMES</b><span>long ↗</span></div>
-      <div className="mk__title">MIAMI</div>
-      <img className="mk__img" src="/real-estate/villa.webp" alt="" />
-      <div className="mk__l">S&amp;P Case-Shiller<br />FL-Miami Home Price Index<br /><br />Source: FRED · {monthLabel(p.date)}</div>
-      <div className="mk__r"><span className="mk__num">{p.value.toFixed(2)}</span></div>
-      <MarketLayer id="MIXRSA" fmt={(v) => v.toFixed(1)} tone={{ line: "#8a5a2b", ink: "#15110d", bar: "rgba(234,223,206,.92)", border: "rgba(21,17,13,.22)" }} />
-    </div>
-  );
-}
-
-/* 2. Miami-Dade active listings: espresso bold */
-function CardListings() {
-  const p = latest('ACTLISCOU12086');
-  return (
-    <div className="mk mk--espresso">
-      <div className="mk__bar"><span>dexetera / markets</span><b>LISTINGS·MIA</b><span>create ↗</span></div>
-      <div className="mk__title">Active<br />Listings</div>
-      <div className="mk__meta">Homes for sale in Miami-Dade County.<br />Realtor.com via FRED, {monthLabel(p.date)}.</div>
-      <div className="mk__big"><span className="mk__num">{fmt0(p.value)}</span></div>
-      <div className="mk__tiles">
-        <div className="mk__tile"><img src="/real-estate/keys.webp" alt="" /><i>01 · INVENTORY</i></div>
-        <div className="mk__tile"><img src="/real-estate/condos-poster.webp" alt="" /><i>02 · CONDOS</i></div>
-        <div className="mk__tile"><img src="/real-estate/deco.webp" alt="" /><i>03 · SOUTH BEACH</i></div>
-      </div>
-      <MarketLayer id="ACTLISCOU12086" fmt={(v) => fmt0(v)} top={100} bottom={240} tone={{ line: "#e9c88a", ink: "#f1e9de", bar: "rgba(29,22,18,.88)", border: "rgba(241,233,222,.18)" }} />
-    </div>
-  );
-}
-
-/* 3. Miami ÷ New York: split city */
+/* 1. California ÷ New York building permits: split */
 function CardRatio() {
-  const p = latest('RATIO');
+  const p = latest('PERMIT_RATIO');
   return (
     <div className="mk mk--split">
-      <div className="mk__bar" style={{ color: '#fff' }}><span>formula market</span><b>MIA ÷ NYC</b><span>A ÷ B</span></div>
-      <div className="mk__half" style={{ left: 0 }}><img src="/real-estate/deco.webp" alt="" /></div>
-      <div className="mk__half" style={{ right: 0 }}><img src="/real-estate/nyc-poster.webp" alt="" /></div>
-      <div className="mk__city" style={{ left: 20 }}>Miami</div>
+      <div className="mk__bar" style={{ color: '#fff' }}><span>formula market</span><b>CA ÷ NY·PERMITS</b><span>A ÷ B</span></div>
+      <div className="mk__half" style={{ left: 0 }}><img src="/real-estate/ca-homes.webp" alt="" /></div>
+      <div className="mk__half" style={{ right: 0 }}><img src="/real-estate/ny-brownstones.webp" alt="" /></div>
+      <div className="mk__city" style={{ left: 20 }}>California</div>
       <div className="mk__city" style={{ right: 20 }}>New York</div>
-      <div className="mk__div"><div><span className="mk__num">{p.value.toFixed(3)}</span><small>Case-Shiller ratio</small><small>{monthLabel(p.date)}</small></div></div>
-      <MarketLayer id="RATIO" fmt={(v) => v.toFixed(3)} top={70} bottom={260} tone={{ line: "#ffffff", ink: "#ffffff", bar: "rgba(10,10,11,.62)", border: "rgba(255,255,255,.2)" }} />
+      <div className="mk__div"><div><span className="mk__num">{p.value.toFixed(2)}</span><small>Permits, CA ÷ NY</small><small>{yearLabel(p.date)}</small></div></div>
+      <MarketLayer id="PERMIT_RATIO" fmt={(v) => v.toFixed(2)} top={70} bottom={260} tone={{ line: "#ffffff", ink: "#ffffff", bar: "rgba(10,10,11,.62)", border: "rgba(255,255,255,.2)" }} />
     </div>
   );
 }
 
-/* 4. 30-year mortgage rate: sage */
-function CardMortgage() {
-  const p = latest('MORTGAGE30US');
-  const d = new Date(p.date + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+/* 2. California building permits: cream editorial */
+function CardCAPermits() {
+  const p = latest('CA_PERMITS');
   return (
-    <div className="mk mk--sage">
-      <img className="mk__img" src="/real-estate/porch.webp" alt="" />
-      <div className="mk__bar" style={{ left: '46%' }}><span>rates</span><b>30Y·FIXED</b></div>
-      <div className="mk__right">
-        <div className="mk__k">30-year fixed mortgage rate</div>
-        <span className="mk__num">{p.value.toFixed(2)}%</span>
-        <div style={{ fontSize: 10, opacity: 0.75 }}>Freddie Mac PMMS via FRED · {d}</div>
-      </div>
-      <MarketLayer id="MORTGAGE30US" fmt={(v) => v.toFixed(2) + "%"} top={150} tone={{ line: "#17210f", ink: "#17210f", bar: "rgba(201,211,191,.9)", border: "rgba(23,33,15,.25)" }} />
+    <div className="mk mk--cream">
+      <div className="mk__bar"><span>markets</span><b>CA·PERMITS</b><span>long ↗</span></div>
+      <div className="mk__title" style={{ fontSize: 76, top: 44 }}>CALIFORNIA</div>
+      <img className="mk__img" src="/real-estate/ca-build.webp" alt="" />
+      <div className="mk__l">New homes authorized by building permit<br />California, calendar year<br /><br />Source: Census via FRED · {yearLabel(p.date)}</div>
+      <div className="mk__r"><span className="mk__num">{fmt0(p.value)}</span></div>
+      <MarketLayer id="CA_PERMITS" fmt={(v) => fmt0(v)} tone={{ line: "#8a5a2b", ink: "#15110d", bar: "rgba(234,223,206,.92)", border: "rgba(21,17,13,.22)" }} />
     </div>
   );
 }
 
-/* 5. Housing starts: orange brutalist */
-function CardStarts() {
-  const p = latest('HOUST');
+/* 3. New York building permits: orange brutalist */
+function CardNYPermits() {
+  const p = latest('NY_PERMITS');
   return (
     <div className="mk mk--orange">
-      <div className="mk__bar"><span>build</span><b>US·STARTS</b><span>market ↗</span></div>
-      <div className="mk__title">Housing<br />Starts</div>
+      <div className="mk__bar"><span>build</span><b>NY·PERMITS</b><span>market ↗</span></div>
+      <div className="mk__title">New York<br />Permits</div>
       <img className="mk__img" src="/real-estate/frame.webp" alt="" />
-      <div className="mk__big"><span className="mk__num">{(p.value / 1000).toFixed(2)}M</span><small>New homes started, annual rate. Census via FRED, {monthLabel(p.date)}</small></div>
-      <MarketLayer id="HOUST" fmt={(v) => (v / 1000).toFixed(2) + "M"} top={140} bottom={290} tone={{ line: "#110904", ink: "#110904", bar: "rgba(255,91,31,.9)", border: "rgba(17,9,4,.25)" }} />
+      <div className="mk__big"><span className="mk__num">{fmt0(p.value)}</span><small>New homes authorized by permit. Census via FRED, {yearLabel(p.date)}</small></div>
+      <MarketLayer id="NY_PERMITS" fmt={(v) => fmt0(v)} top={140} bottom={290} tone={{ line: "#110904", ink: "#110904", bar: "rgba(255,91,31,.9)", border: "rgba(17,9,4,.25)" }} />
     </div>
   );
 }
 
-/* 6. Miami-Dade median list price: night luxe */
-function CardMedian() {
-  const p = latest('MEDLISPRI12086');
+/* 4. California construction jobs: espresso bold */
+function CardJobs() {
+  const p = latest('CA_JOBS');
+  return (
+    <div className="mk mk--espresso">
+      <div className="mk__bar"><span>dexetera / markets</span><b>CA·BUILD JOBS</b><span>create ↗</span></div>
+      <div className="mk__title">Build<br />Jobs</div>
+      <div className="mk__meta">California construction jobs, annual average.<br />BLS via FRED, {yearLabel(p.date)}.</div>
+      <div className="mk__big"><span className="mk__num">{Math.round(p.value)}K</span></div>
+      <div className="mk__tiles">
+        <div className="mk__tile"><img src="/real-estate/ca-build.webp" alt="" /><i>01 · CALIFORNIA</i></div>
+        <div className="mk__tile"><img src="/real-estate/frame.webp" alt="" /><i>02 · FRAMING</i></div>
+        <div className="mk__tile"><img src="/real-estate/ny-brownstones.webp" alt="" /><i>03 · NEW YORK</i></div>
+      </div>
+      <MarketLayer id="CA_JOBS" fmt={(v) => Math.round(v) + 'K'} top={100} bottom={240} tone={{ line: "#e9c88a", ink: "#f1e9de", bar: "rgba(29,22,18,.88)", border: "rgba(241,233,222,.18)" }} />
+    </div>
+  );
+}
+
+/* 5. California home prices: night luxe */
+function CardCAPrices() {
+  const p = latest('CA_HPI');
   return (
     <div className="mk mk--night">
-      <img className="mk__img" src="/real-estate/condo.webp" alt="" />
-      <div className="mk__bar" style={{ color: '#f6efe3' }}><span>residences</span><b>MEDIAN·LIST</b><span>long ↗</span></div>
+      <img className="mk__img" src="/real-estate/ca-homes.webp" alt="" />
+      <div className="mk__bar" style={{ color: '#f6efe3' }}><span>residences</span><b>CA·HOME PRICES</b><span>long ↗</span></div>
       <div className="mk__copy">
-        <div className="mk__k">Miami-Dade median list price</div>
-        <span className="mk__num">${fmt0(p.value)}</span>
-        
-        <p style={{ marginTop: 8 }}>Realtor.com via FRED, {monthLabel(p.date)}. One number, tradable long or short.</p>
+        <div className="mk__k">California home price index</div>
+        <span className="mk__num">{fmt0(p.value)}</span>
+        <p style={{ marginTop: 8 }}>FHFA all-transactions index, annual average, {yearLabel(p.date)}. One number, tradable long or short.</p>
       </div>
-      <MarketLayer id="MEDLISPRI12086" fmt={(v) => "$" + Math.round(v / 1000) + "K"} top={60} bottom={250} tone={{ line: "#e9c88a", ink: "#f6efe3", bar: "rgba(5,7,12,.72)", border: "rgba(233,200,138,.25)" }} />
+      <MarketLayer id="CA_HPI" fmt={(v) => fmt0(v)} top={60} bottom={250} tone={{ line: "#e9c88a", ink: "#f6efe3", bar: "rgba(5,7,12,.72)", border: "rgba(233,200,138,.25)" }} />
+    </div>
+  );
+}
+
+/* 6. New York home prices: sage */
+function CardNYPrices() {
+  const p = latest('NY_HPI');
+  return (
+    <div className="mk mk--sage">
+      <img className="mk__img" src="/real-estate/ny-brownstones.webp" alt="" />
+      <div className="mk__bar" style={{ left: '46%' }}><span>prices</span><b>NY·HOME PRICES</b></div>
+      <div className="mk__right">
+        <div className="mk__k">New York home price index</div>
+        <span className="mk__num">{fmt0(p.value)}</span>
+        <div style={{ fontSize: 10, opacity: 0.75 }}>FHFA all-transactions index, annual average · {yearLabel(p.date)}</div>
+      </div>
+      <MarketLayer id="NY_HPI" fmt={(v) => fmt0(v)} top={215} bottom={300} tone={{ line: "#17210f", ink: "#17210f", bar: "rgba(201,211,191,.9)", border: "rgba(23,33,15,.25)" }} />
     </div>
   );
 }
 
 export const HERO_MARKETS = [
-  { key: 'miami', label: 'Miami home prices', video: 'miami-night', Card: CardMiami },
-  { key: 'listings', label: 'Miami-Dade active listings', video: 'condos', Card: CardListings },
-  { key: 'ratio', label: 'Miami ÷ New York', video: 'nyc', Card: CardRatio },
-  { key: 'mortgage', label: '30-year mortgage rate', video: 'suburbs', Card: CardMortgage },
-  { key: 'starts', label: 'U.S. housing starts', video: 'construction', Card: CardStarts },
-  { key: 'median', label: 'Miami-Dade median list price', video: 'coast', Card: CardMedian },
+  { key: 'ratio', label: 'California ÷ New York building permits', video: 'nyc', Card: CardRatio },
+  { key: 'capermits', label: 'California building permits', video: 'suburbs', Card: CardCAPermits },
+  { key: 'nypermits', label: 'New York building permits', video: 'construction', Card: CardNYPermits },
+  { key: 'jobs', label: 'California construction jobs', video: 'construction', Card: CardJobs },
+  { key: 'cahpi', label: 'California home prices', video: 'suburbs', Card: CardCAPrices },
+  { key: 'nyhpi', label: 'New York home prices', video: 'nyc', Card: CardNYPrices },
 ];
