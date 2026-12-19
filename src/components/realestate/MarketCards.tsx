@@ -94,7 +94,7 @@ function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; t
   const shown = [...pts.slice(0, k + 1), head];
   const line = shown.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   const headDate = data[Math.min(Math.round(pos), data.length - 1)].date;
-  const lblLeft = Math.min(Math.max(head[0], 40), W - 60);
+  const lblLeft = Math.min(Math.max(head[0], 62), W - 62);
   const stop = (e: React.MouseEvent) => {
     if ((e.currentTarget as HTMLElement).closest('.rx-car__card:not(.is-active)')) e.preventDefault();
   };
