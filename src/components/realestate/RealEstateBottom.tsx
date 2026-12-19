@@ -364,9 +364,14 @@ export function RxFooter() {
 export function RxPill() {
   const [on, setOn] = useState(false);
   const [hide, setHide] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setOn(true), 1800); return () => clearTimeout(t); }, []);
+  // Stays out of the way of the hero cards' Long / Short buttons: appears once the hero has scrolled by.
   useEffect(() => {
-    const f = () => setHide(window.innerHeight + window.scrollY > document.body.scrollHeight - 520);
+    const f = () => {
+      const pastHero = window.scrollY > window.innerHeight * 0.9;
+      setOn(pastHero);
+      setHide(window.innerHeight + window.scrollY > document.body.scrollHeight - 520);
+    };
+    f();
     window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
