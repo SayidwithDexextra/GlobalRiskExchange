@@ -1,6 +1,9 @@
 'use client';
 
+import { useId, useState } from 'react';
 import { RE_SERIES } from '@/lib/realEstateSeries';
+
+const APP_TRADE = 'https://dexetera.xyz/new-market';
 
 type Pt = { date: string; value: number };
 
@@ -19,14 +22,6 @@ function monthLabel(d: string) {
   const [y, m] = d.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, 15)).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
-function Chg({ v }: { v: number }) {
-  const up = v >= 0;
-  return (
-    <span className={`mk__chg ${up ? 'mk__up' : 'mk__dn'}`}>
-      {up ? '▲' : '▼'} {Math.abs(v).toFixed(1)}% y/y
-    </span>
-  );
-}
 
 export function Spark({ data, w = 220, h = 54, stroke = '#111', fill = 'rgba(0,0,0,.08)', sw = 1.6 }: { data: Pt[]; w?: number; h?: number; stroke?: string; fill?: string; sw?: number }) {
   const vals = data.map((d) => d.value);
@@ -42,6 +37,67 @@ export function Spark({ data, w = 220, h = 54, stroke = '#111', fill = 'rgba(0,0
   );
 }
 
+
+/* Shared trading layer: a full-bleed line chart behind the card's copy, plus a
+   bottom bar with % change by range and Long / Short buttons. */
+const RANGES: [string, number][] = [['1M', 1], ['6M', 6], ['1Y', 12], ['MAX', 0]];
+function sliceFor(id: string, back: number) {
+  const s = RE_SERIES[id];
+  return back === 0 ? s : s.slice(Math.max(0, s.length - 1 - back));
+}
+function pctFor(id: string, back: number) {
+  const d = sliceFor(id, back);
+  return ((d[d.length - 1].value - d[0].value) / d[0].value) * 100;
+}
+type Tone = { line: string; ink: string; bar: string; border: string };
+function MarketLayer({ id, tone, top = 120, bottom = 306 }: { id: string; tone: Tone; top?: number; bottom?: number }) {
+  const [r, setR] = useState(2);
+  const gid = useId().replace(/:/g, '');
+  const back = RANGES[r][1];
+  const data = sliceFor(id, back === 1 ? 3 : back); // 1M still draws the last quarter so the line has shape
+  const vals = data.map((d) => d.value);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const W = 580, h = bottom - top;
+  const pts = vals.map((v, i) => [(i / (vals.length - 1)) * W, top + h - ((v - lo) / (hi - lo || 1)) * h]);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  const stop = (e: React.MouseEvent) => {
+    if ((e.currentTarget as HTMLElement).closest('.rx-car__card:not(.is-active)')) e.preventDefault();
+  };
+  return (
+    <>
+      <svg className="mk__chart" viewBox={`0 0 ${W} 362`} preserveAspectRatio="none" aria-hidden key={r}>
+        <defs>
+          <linearGradient id={`g${gid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={tone.line} stopOpacity=".28" />
+            <stop offset="1" stopColor={tone.line} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={`${line} L${W},${bottom + 4} L0,${bottom + 4} Z`} fill={`url(#g${gid})`} className="mk__area" />
+        <path d={line} fill="none" stroke={tone.line} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="mk__line" />
+        <circle cx={last[0] - 4} cy={last[1]} r="4" fill={tone.line} className="mk__dot" />
+      </svg>
+      <div className="mk__trade" style={{ color: tone.ink, background: tone.bar, borderTop: `1px solid ${tone.border}` }}>
+        <div className="mk__ranges" role="tablist" aria-label="Change over time">
+          {RANGES.map(([lab, b], k) => {
+            const v = pctFor(id, b);
+            return (
+              <button key={lab} type="button" role="tab" aria-selected={k === r} className={`mk__rg${k === r ? ' is-on' : ''}`} style={k === r ? { borderColor: tone.border } : undefined} onClick={(e) => { e.stopPropagation(); setR(k); }}>
+                <i>{lab}</i>
+                <b className={v >= 0 ? 'mk__up' : 'mk__dn'}>{v >= 0 ? '+' : '−'}{Math.abs(v).toFixed(1)}%</b>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mk__ls">
+          <a href={APP_TRADE} className="mk__long" onClick={stop}>Long</a>
+          <a href={APP_TRADE} className="mk__short" onClick={stop}>Short</a>
+        </div>
+      </div>
+    </>
+  );
+}
+
 const fmt0 = (n: number) => Math.round(n).toLocaleString('en-US');
 
 /* 1. Miami home prices: cream editorial */
@@ -53,8 +109,8 @@ function CardMiami() {
       <div className="mk__title">MIAMI</div>
       <img className="mk__img" src="/real-estate/villa.webp" alt="" />
       <div className="mk__l">S&amp;P Case-Shiller<br />FL-Miami Home Price Index<br /><br />Source: FRED · {monthLabel(p.date)}</div>
-      <div className="mk__r"><span className="mk__num">{p.value.toFixed(2)}</span><Chg v={yoy('MIXRSA')} /></div>
-      <div className="mk__foot"><span>▲ Long</span><span>▼ Short</span></div>
+      <div className="mk__r"><span className="mk__num">{p.value.toFixed(2)}</span></div>
+      <MarketLayer id="MIXRSA" tone={{ line: "#8a5a2b", ink: "#15110d", bar: "rgba(234,223,206,.92)", border: "rgba(21,17,13,.22)" }} />
     </div>
   );
 }
@@ -67,12 +123,13 @@ function CardListings() {
       <div className="mk__bar"><span>dexetera / markets</span><b>LISTINGS·MIA</b><span>create ↗</span></div>
       <div className="mk__title">Active<br />Listings</div>
       <div className="mk__meta">Homes for sale in Miami-Dade County.<br />Realtor.com via FRED, {monthLabel(p.date)}.</div>
-      <div className="mk__big"><span className="mk__num">{fmt0(p.value)}</span><Chg v={yoy('ACTLISCOU12086')} /></div>
+      <div className="mk__big"><span className="mk__num">{fmt0(p.value)}</span></div>
       <div className="mk__tiles">
         <div className="mk__tile"><img src="/real-estate/keys.webp" alt="" /><i>01 · INVENTORY</i></div>
         <div className="mk__tile"><img src="/real-estate/condos-poster.webp" alt="" /><i>02 · CONDOS</i></div>
         <div className="mk__tile"><img src="/real-estate/deco.webp" alt="" /><i>03 · SOUTH BEACH</i></div>
       </div>
+      <MarketLayer id="ACTLISCOU12086" top={100} bottom={240} tone={{ line: "#e9c88a", ink: "#f1e9de", bar: "rgba(29,22,18,.88)", border: "rgba(241,233,222,.18)" }} />
     </div>
   );
 }
@@ -88,6 +145,7 @@ function CardRatio() {
       <div className="mk__city" style={{ left: 20 }}>Miami</div>
       <div className="mk__city" style={{ right: 20 }}>New York</div>
       <div className="mk__div"><div><span className="mk__num">{p.value.toFixed(3)}</span><small>Case-Shiller ratio</small><small>{monthLabel(p.date)}</small></div></div>
+      <MarketLayer id="RATIO" top={70} bottom={260} tone={{ line: "#ffffff", ink: "#ffffff", bar: "rgba(10,10,11,.62)", border: "rgba(255,255,255,.2)" }} />
     </div>
   );
 }
@@ -104,9 +162,8 @@ function CardMortgage() {
         <div className="mk__k">30-year fixed mortgage rate</div>
         <span className="mk__num">{p.value.toFixed(2)}%</span>
         <div style={{ fontSize: 10, opacity: 0.75 }}>Freddie Mac PMMS via FRED · {d}</div>
-        <div className="mk__spark"><Spark data={RE_SERIES.MORTGAGE30US} w={250} h={50} stroke="#17210f" fill="rgba(23,33,15,.1)" /></div>
       </div>
-      <div className="mk__btns"><span style={{ background: '#17210f', color: '#c9d3bf' }}>Long</span><span style={{ border: '1px solid #17210f' }}>Short</span></div>
+      <MarketLayer id="MORTGAGE30US" top={150} tone={{ line: "#17210f", ink: "#17210f", bar: "rgba(201,211,191,.9)", border: "rgba(23,33,15,.25)" }} />
     </div>
   );
 }
@@ -119,7 +176,8 @@ function CardStarts() {
       <div className="mk__bar"><span>build</span><b>US·STARTS</b><span>market ↗</span></div>
       <div className="mk__title">Housing<br />Starts</div>
       <img className="mk__img" src="/real-estate/frame.webp" alt="" />
-      <div className="mk__big"><span className="mk__num">{(p.value / 1000).toFixed(2)}M</span><Chg v={yoy('HOUST')} /><small>New homes started, annual rate. Census via FRED, {monthLabel(p.date)}</small></div>
+      <div className="mk__big"><span className="mk__num">{(p.value / 1000).toFixed(2)}M</span><small>New homes started, annual rate. Census via FRED, {monthLabel(p.date)}</small></div>
+      <MarketLayer id="HOUST" top={140} bottom={290} tone={{ line: "#110904", ink: "#110904", bar: "rgba(255,91,31,.9)", border: "rgba(17,9,4,.25)" }} />
     </div>
   );
 }
@@ -134,9 +192,10 @@ function CardMedian() {
       <div className="mk__copy">
         <div className="mk__k">Miami-Dade median list price</div>
         <span className="mk__num">${fmt0(p.value)}</span>
-        <Chg v={yoy('MEDLISPRI12086')} />
+        
         <p style={{ marginTop: 8 }}>Realtor.com via FRED, {monthLabel(p.date)}. One number, tradable long or short.</p>
       </div>
+      <MarketLayer id="MEDLISPRI12086" top={60} bottom={250} tone={{ line: "#e9c88a", ink: "#f6efe3", bar: "rgba(5,7,12,.72)", border: "rgba(233,200,138,.25)" }} />
     </div>
   );
 }
