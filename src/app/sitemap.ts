@@ -12,3 +12,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.4 },
   ];
 }
+// Includes the /real-estate page.
