@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, JetBrains_Mono } from "next/font/google";
 import { HashlessScroll } from "@/components/HashlessScroll";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { RealmTransition } from "@/components/RealmTransition";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -243,6 +244,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: hashlessScript }} />
         <HashlessScroll />
         <SiteAnalytics />
+        <RealmTransition />
       </body>
     </html>
   );

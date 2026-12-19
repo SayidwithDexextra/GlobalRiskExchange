@@ -174,6 +174,7 @@ export const LEDGERS = [
 export const NAV_LINKS = [
   { label: 'Markets', href: '/#markets' },
   { label: 'Product', href: '/#product' },
+  { label: 'Real Estate', href: '/real-estate' },
   { label: 'Inside Look', href: '/inside-look' },
   { label: 'Whitepaper', href: '/whitepaper' },
   { label: 'Team', href: '/team' },
