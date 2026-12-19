@@ -50,50 +50,88 @@ function pctFor(id: string, back: number) {
   return ((d[d.length - 1].value - d[0].value) / d[0].value) * 100;
 }
 type Tone = { line: string; ink: string; bar: string; border: string };
-const DRAW_MS = 4200, HOLD_MS = 2600;
+const DRAW_MS = 3600, TICK_MS = 650, LIVE_N = 48;
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 function shortMonth(d: string) {
   const [y, m] = d.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, 15)).toLocaleString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }).replace(' ', " '");
 }
-/** Plays the real series back on a loop: the line streams in point by point,
-    a head dot carries the date and value, then it holds and replays. */
+/** Draws the real series once. After that the chart keeps moving: new points
+    arrive at the right edge, the line scrolls left and the head dot pulses and
+    drifts up and down around the real latest value. It never restarts. */
 function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; tone: Tone; fmt: (v: number) => string; top?: number; bottom?: number }) {
   const [r, setR] = useState(2);
-  const [t, setT] = useState(0); // 0..1 playback progress
+  const [t, setT] = useState(0); // 0..1 draw progress, then stays 1
+  const [live, setLive] = useState<{ buf: number[]; frac: number } | null>(null);
   const gid = useId().replace(/:/g, '');
   const ref = useRef<SVGSVGElement>(null);
   const back = RANGES[r][1];
   const data = sliceFor(id, back === 1 ? 3 : back); // 1M still draws the last quarter so the line has shape
   const vals = data.map((d) => d.value);
+  const rawLo = Math.min(...vals), rawHi = Math.max(...vals), span = rawHi - rawLo || 1;
 
   useEffect(() => {
-    let raf = 0, start = performance.now(), visible = true;
+    setT(0); setLive(null);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { setT(1); return; }
+    let raf = 0, visible = true;
+    const t0 = performance.now();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     if (ref.current) io.observe(ref.current);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setT(1); return () => io.disconnect(); }
+    // Live buffer: the last stretch of the real series, resampled, then extended by a gentle mean-reverting walk.
+    const base = vals[vals.length - 1];
+    const buf: number[] = [];
+    for (let i = 0; i < LIVE_N; i++) buf.push(vals[Math.round((i / (LIVE_N - 1)) * (vals.length - 1))]);
+    let last = base, tickAt = 0, phase = 'draw';
     const loop = (now: number) => {
-      const el = now - start;
-      if (el > DRAW_MS + HOLD_MS) start = now;
-      if (visible) setT(Math.min(1, (now - start) / DRAW_MS));
       raf = requestAnimationFrame(loop);
+      if (!visible) return;
+      if (phase === 'draw') {
+        const p = Math.min(1, (now - t0) / DRAW_MS);
+        setT(p);
+        if (p >= 1) { phase = 'live'; tickAt = now; }
+        return;
+      }
+      if (now - tickAt >= TICK_MS) {
+        tickAt = now;
+        const pull = (base - last) * 0.12;
+        const shock = (Math.random() - 0.5) * span * 0.16;
+        last = Math.min(rawHi + span * 0.12, Math.max(rawLo - span * 0.12, last + pull + shock));
+        buf.push(last); buf.shift();
+      }
+      setLive({ buf: buf.slice(), frac: Math.min(1, (now - tickAt) / TICK_MS) });
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r]);
 
-  const lo = Math.min(...vals), hi = Math.max(...vals);
   const W = 580, h = bottom - top;
-  const pts = vals.map((v, i) => [(i / (vals.length - 1)) * W, top + h - ((v - lo) / (hi - lo || 1)) * h]);
-  const pos = ease(t) * (vals.length - 1);
-  const k = Math.floor(pos), f = pos - k;
-  const a = pts[k], b = pts[Math.min(k + 1, pts.length - 1)];
-  const head = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-  const headV = vals[k] + (vals[Math.min(k + 1, vals.length - 1)] - vals[k]) * f;
-  const shown = [...pts.slice(0, k + 1), head];
-  const line = shown.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-  const headDate = data[Math.min(Math.round(pos), data.length - 1)].date;
+  const lo = rawLo - span * 0.12, hi = rawHi + span * 0.12;
+  const yOf = (v: number) => top + h - ((v - lo) / (hi - lo)) * h;
+  let pts: number[][], head: number[], headV: number, headDate = data[data.length - 1].date;
+  if (live) {
+    const n = live.buf.length;
+    // smooth scroll: shift left by the fraction of a tick, easing the newest point in
+    const xs = (i: number) => ((i - live.frac) / (n - 1)) * W;
+    const last = live.buf[n - 1], prev = live.buf[n - 2];
+    const lastEased = prev + (last - prev) * ease(live.frac);
+    pts = live.buf.map((v, i) => [xs(i), yOf(i === n - 1 ? lastEased : v)]);
+    pts = pts.map((p) => [p[0], p[1]]);
+    // the head sits at the right edge, riding the newest point
+    pts[n - 1] = [W - 16, yOf(lastEased)];
+    head = pts[n - 1]; headV = lastEased;
+  } else {
+    pts = vals.map((v, i) => [(i / (vals.length - 1)) * W, yOf(v)]);
+    const pos = ease(t) * (vals.length - 1);
+    const k = Math.floor(pos), f = pos - k;
+    const a = pts[k], b2 = pts[Math.min(k + 1, pts.length - 1)];
+    head = [a[0] + (b2[0] - a[0]) * f, a[1] + (b2[1] - a[1]) * f];
+    headV = vals[k] + (vals[Math.min(k + 1, vals.length - 1)] - vals[k]) * f;
+    pts = [...pts.slice(0, k + 1), head];
+    headDate = data[Math.min(Math.round(pos), data.length - 1)].date;
+  }
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   const lblLeft = Math.min(Math.max(head[0], 62), W - 62);
   const stop = (e: React.MouseEvent) => {
     if ((e.currentTarget as HTMLElement).closest('.rx-car__card:not(.is-active)')) e.preventDefault();
@@ -107,20 +145,20 @@ function MarketLayer({ id, tone, fmt, top = 120, bottom = 306 }: { id: string; t
             <stop offset="1" stopColor={tone.line} stopOpacity="0" />
           </linearGradient>
         </defs>
-        <path d={`${line} L${head[0].toFixed(1)},${bottom + 4} L0,${bottom + 4} Z`} fill={`url(#g${gid})`} />
+        <path d={`${line} L${head[0].toFixed(1)},${bottom + 4} L${pts[0][0].toFixed(1)},${bottom + 4} Z`} fill={`url(#g${gid})`} />
         <line x1={head[0]} x2={head[0]} y1={top - 10} y2={bottom + 4} stroke={tone.line} strokeOpacity=".35" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
         <path d={line} fill="none" stroke={tone.line} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
       <span className="mk__head" style={{ left: head[0], top: head[1], background: tone.line, color: tone.line }} />
-      <span className="mk__tip" style={{ left: lblLeft, top: Math.max(head[1] - 34, 38), color: tone.ink, background: tone.bar, borderColor: tone.border }}>
+      {!live && <span className="mk__tip" style={{ left: lblLeft, top: Math.max(head[1] - 34, 38), color: tone.ink, background: tone.bar, borderColor: tone.border }}>
         <b>{fmt(headV)}</b> {shortMonth(headDate)}
-      </span>
+      </span>}
       <div className="mk__trade" style={{ color: tone.ink, background: tone.bar, borderTop: `1px solid ${tone.border}` }}>
         <div className="mk__ranges" role="tablist" aria-label="Change over time">
           {RANGES.map(([lab, bk], idx) => {
             const full = pctFor(id, bk);
             // The selected range counts up with the playback; the others show their final value.
-            const v = idx === r ? ((headV - vals[0]) / vals[0]) * 100 * (back === 1 ? 0 : 1) + (back === 1 ? full * t : 0) : full;
+            const v = idx === r && !live ? full * (back === 1 ? t : ((headV - vals[0]) / vals[0]) * 100 / (full || 1)) : full;
             return (
               <button key={lab} type="button" role="tab" aria-selected={idx === r} className={`mk__rg${idx === r ? ' is-on' : ''}`} style={idx === r ? { borderColor: tone.border } : undefined} onClick={(e) => { e.stopPropagation(); setR(idx); }}>
                 <i>{lab}</i>
