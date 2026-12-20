@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import './realestate.css';
 import { RxHeader, RxHero, RxStats, RxCorners } from './RealEstateTop';
+import ChatWidget from '../chat/ChatWidget';
 import { RxBuilt, RxAI, RxFind, RxFaces, RxTunnel, RxAccordions, RxConversion, RxFooter, RxPill } from './RealEstateBottom';
 
 export default function RealEstatePage() {
@@ -33,6 +34,7 @@ export default function RealEstatePage() {
       </main>
       <RxFooter />
       <RxPill />
+      <ChatWidget />
     </div>
   );
 }
