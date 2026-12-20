@@ -344,7 +344,7 @@ export function RxFooter() {
     <footer className="rx-foot">
       <div className="rx-wrap">
         <div className="rx-foot__grid">
-          <div><p className="rx-foot__big rx-display">Real estate, made tradable</p></div>
+          <div><p className="rx-foot__big rx-display">Real Estate Derivatives</p></div>
           {cols.map(([h, links]) => (
             <div key={h}>
               <h5>{h}</h5>
