@@ -1,0 +1,36 @@
+.dxc { --g: #4ade80; font-family: var(--font-manrope), system-ui, sans-serif; }
+.dxc, .dxc * { box-sizing: border-box; }
+.dxc-bubble { position: fixed; right: 20px; bottom: 20px; z-index: 90; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; background: var(--g); color: #0a0a0b; display: grid; place-items: center; box-shadow: 0 8px 28px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.12) inset; transition: transform .2s, box-shadow .2s; }
+.dxc-bubble:hover { transform: translateY(-2px) scale(1.04); }
+.dxc[data-open="1"] .dxc-bubble { transform: scale(.001); opacity: 0; pointer-events: none; }
+.dxc-panel { position: fixed; right: 20px; bottom: 20px; z-index: 91; width: 380px; height: min(560px, calc(100vh - 120px)); display: flex; flex-direction: column; background: rgba(12,12,14,.985); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #f2f2f3; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.6); overflow: hidden; transform: translateY(16px) scale(.97); transform-origin: bottom right; opacity: 0; visibility: hidden; transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s, visibility .25s; }
+.dxc[data-open="1"] .dxc-panel { transform: none; opacity: 1; visibility: visible; }
+.dxc-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 18px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+.dxc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 3px rgba(74,222,128,.2); }
+.dxc-x { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #cfcfd3; cursor: pointer; display: grid; place-items: center; }
+.dxc-x:hover { background: rgba(255,255,255,.08); }
+.dxc-log { flex: 1; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.dxc-m { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+.dxc-m--assistant { align-self: flex-start; background: rgba(255,255,255,.08); border-bottom-left-radius: 4px; }
+.dxc-m--user { align-self: flex-end; background: var(--g); color: #06210f; border-bottom-right-radius: 4px; font-weight: 500; }
+.dxc-typing { display: flex; gap: 4px; padding: 14px; }
+.dxc-typing i { width: 6px; height: 6px; border-radius: 50%; background: #bbb; animation: dxc-b 1s infinite; }
+.dxc-typing i:nth-child(2) { animation-delay: .15s; } .dxc-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dxc-b { 0%,60%,100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.dxc-sug { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.dxc-sug button { font: inherit; font-size: 13px; color: #e8e8ea; background: transparent; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 7px 12px; cursor: pointer; text-align: left; }
+.dxc-sug button:hover { border-color: var(--g); color: var(--g); }
+.dxc-form { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 6px; }
+.dxc-form textarea { flex: 1; resize: none; max-height: 96px; font: inherit; font-size: 16px; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 12px; outline: none; }
+.dxc-form textarea:focus { border-color: var(--g); }
+.dxc-form button { width: 42px; height: 42px; flex: none; border-radius: 12px; border: 0; background: var(--g); color: #06210f; cursor: pointer; display: grid; place-items: center; }
+.dxc-form button:disabled { opacity: .4; cursor: default; }
+.dxc-note { margin: 0; padding: 0 14px 10px; font-size: 11px; color: #8d8d94; text-align: center; }
+/* Mobile: a bottom toolbar-style sheet, not full screen */
+@media (max-width: 640px) {
+  .dxc-bubble { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .dxc-panel { left: 0; right: 0; bottom: 0; width: 100%; height: min(46vh, 400px); min-height: 300px; border-radius: 18px 18px 0 0; border-left: 0; border-right: 0; border-bottom: 0; transform: translateY(100%); transform-origin: bottom center; padding-bottom: env(safe-area-inset-bottom); }
+  .dxc-log { padding: 12px 14px 4px; }
+  .dxc-m { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .dxc-panel, .dxc-bubble { transition: none; } }
