@@ -6,13 +6,13 @@ import { APP_CREATE, APP_EXPLORE } from './RealEstateTop';
 
 /* ---------------- Everything a market needs ---------------- */
 const FEATS = [
-  { h: 'Any public source', p: 'Point a market at FRED, the Census Bureau, BLS or any public page that reports the number.', img: 'keys.webp',
-    vis: <div>{['FRED', 'Case-Shiller', 'Census', 'BLS', 'Realtor.com', 'Freddie Mac'].map((c, i) => <span key={c} className={`rx-chip${i % 3 === 1 ? '' : ' rx-chip--ghost'}`}>{c}</span>)}</div> },
-  { h: 'Formula markets', p: 'Combine up to 12 inputs. Miami against New York, prices against building costs, anything you can write.', img: 'deco.webp',
+  { h: 'Any public source', p: 'Point a market at FRED, the Census Bureau, BLS or any public page that reports the number.', img: 'ca-build.webp',
+    vis: <div>{['FRED', 'FHFA', 'Census', 'BLS', 'Realtor.com', 'Freddie Mac'].map((c, i) => <span key={c} className={`rx-chip${i % 3 === 1 ? '' : ' rx-chip--ghost'}`}>{c}</span>)}</div> },
+  { h: 'Formula markets', p: 'Combine up to 12 inputs. California against New York, permits against jobs, prices against building costs, anything you can write.', img: 'ny-brownstones.webp',
     vis: <div style={{ fontFamily: 'var(--rx-mono)', fontSize: 30, letterSpacing: '-0.02em' }}>A <span style={{ color: 'var(--rx-gold)' }}>÷</span> B</div> },
-  { h: 'Settled by public data', p: 'When a market ends, the number is read from its source and checked by an optimistic oracle anyone can dispute.', img: 'miami-night-poster.webp',
+  { h: 'Settled by public data', p: 'When a market ends, the number is read from its source and checked by an optimistic oracle anyone can dispute.', img: 'construction-poster.webp',
     vis: <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 34, height: 34, borderRadius: 99, background: 'var(--rx-green)', color: '#04210f', display: 'grid', placeItems: 'center', fontWeight: 700 }}>✓</span><span style={{ fontSize: 13 }}>Settled on the published value</span></div> },
-  { h: 'Creators earn', p: 'Whoever creates a market earns a share of the small fee on every trade in it.', img: 'villa.webp',
+  { h: 'Creators earn', p: 'Whoever creates a market earns a share of the small fee on every trade in it.', img: 'ca-homes.webp',
     vis: <div style={{ fontFamily: 'var(--rx-mono)', fontSize: 13, display: 'grid', gap: 6 }}><span className="rx-chip">Your market</span><span style={{ color: 'var(--rx-green)' }}>+ share of every trade fee</span></div> },
 ];
 
@@ -47,9 +47,9 @@ export function RxBuilt() {
 
 /* ---------------- AI section ---------------- */
 const PROMPTS = [
-  { q: 'Miami condo prices vs New York', out: ['A = Miami index', 'B = New York index', 'A ÷ B', 'Source: FRED', 'Settles monthly'] },
+  { q: 'California vs New York building permits', out: ['A = California permits', 'B = New York permits', 'A ÷ B', 'Source: Census via FRED', 'Settles annually'] },
   { q: 'Will mortgage rates fall below 6%?', out: ['30Y fixed rate', 'Source: Freddie Mac', 'Weekly print', 'Long / Short'] },
-  { q: 'Homes for sale in Miami-Dade', out: ['Active listings', 'Source: Realtor.com', 'Monthly', 'County level'] },
+  { q: 'Construction jobs in California', out: ['Construction employment', 'Source: BLS via FRED', 'Annual average', 'State level'] },
 ];
 
 function PromptDemo() {
@@ -80,10 +80,10 @@ function PromptDemo() {
 }
 
 const IDEAS: [string, string][] = [
-  ['Miami home prices', 'villa.webp'], ['Miami ÷ New York', 'deco.webp'], ['30Y mortgage rate', 'porch.webp'],
-  ['Housing starts', 'frame.webp'], ['Miami-Dade listings', 'keys.webp'], ['Luxury condo prices', 'condo.webp'],
-  ['Office vacancy', 'nyc-poster.webp'], ['Coastal insurance', 'coast-poster.webp'], ['New construction', 'construction-poster.webp'],
-  ['Suburban prices', 'suburbs-poster.webp'], ['Condo inventory', 'condos-poster.webp'], ['Downtown Miami', 'miami-night-poster.webp'],
+  ['California permits', 'ca-build.webp'], ['New York permits', 'frame.webp'], ['CA ÷ NY permits', 'ny-brownstones.webp'],
+  ['Construction jobs', 'construction-poster.webp'], ['California home prices', 'ca-homes.webp'], ['30Y mortgage rate', 'porch.webp'],
+  ['New York home prices', 'ny-brownstones.webp'], ['Building costs', 'frame.webp'], ['Office vacancy', 'nyc-poster.webp'],
+  ['Suburban prices', 'suburbs-poster.webp'], ['Rent index', 'condo.webp'], ['New construction', 'ca-build.webp'],
 ];
 
 export function RxAI() {
@@ -107,7 +107,7 @@ export function RxAI() {
               </div>
             </div>
             <h4>Market ideas</h4>
-            <p>Seventy real estate markets mapped, from Miami condos to construction costs.</p>
+            <p>Dozens of real estate markets mapped, from state building permits to construction jobs.</p>
             <a href="#made" onClick={(e) => { e.preventDefault(); document.getElementById('made')?.scrollIntoView({ behavior: 'smooth' }); }}>Browse market ideas →</a>
           </div>
         </div>
@@ -119,12 +119,13 @@ export function RxAI() {
 
 /* ---------------- Find the number ---------------- */
 const INDEXES: [string, string][] = [
-  ['Miami home price index', 'Case-Shiller'], ['New York home price index', 'Case-Shiller'], ['U.S. national home price index', 'Case-Shiller'],
-  ['Miami-Dade active listings', 'Realtor.com'], ['Miami-Dade median list price', 'Realtor.com'], ['Median days on market, Miami-Dade', 'Realtor.com'],
-  ['30-year fixed mortgage rate', 'Freddie Mac'], ['15-year fixed mortgage rate', 'Freddie Mac'], ['U.S. housing starts', 'Census'],
-  ['New building permits', 'Census'], ['New home sales', 'Census'], ['Rental vacancy rate', 'Census'], ['Homeownership rate', 'Census'],
-  ['Rent of primary residence', 'BLS CPI'], ["Owners' equivalent rent", 'BLS CPI'], ['Household insurance prices', 'BLS CPI'],
-  ['Construction material costs', 'BLS PPI'], ['Miami ÷ New York home prices', 'Formula'], ['Home prices ÷ building costs', 'Formula'],
+  ['California building permits', 'Census'], ['New York building permits', 'Census'], ['U.S. housing starts', 'Census'],
+  ['California construction jobs', 'BLS'], ['New York construction jobs', 'BLS'], ['Construction material costs', 'BLS PPI'],
+  ['California home price index', 'FHFA'], ['New York home price index', 'FHFA'], ['U.S. national home price index', 'Case-Shiller'],
+  ['30-year fixed mortgage rate', 'Freddie Mac'], ['15-year fixed mortgage rate', 'Freddie Mac'], ['New home sales', 'Census'],
+  ['Rental vacancy rate', 'Census'], ['Homeownership rate', 'Census'], ['Rent of primary residence', 'BLS CPI'],
+  ["Owners' equivalent rent", 'BLS CPI'], ['Household insurance prices', 'BLS CPI'], ['California ÷ New York permits', 'Formula'],
+  ['Home prices ÷ building costs', 'Formula'],
 ];
 
 export function RxFind() {
@@ -146,7 +147,7 @@ export function RxFind() {
             <Search size={20} />
             <input
               value={q}
-              placeholder="Try “Miami”, “rent” or “mortgage”"
+              placeholder="Try “permits”, “rent” or “mortgage”"
               onChange={(e) => { setQ(e.target.value); setSel(0); }}
               onFocus={() => setFocus(true)}
               onBlur={() => setTimeout(() => setFocus(false), 150)}
@@ -191,14 +192,14 @@ export function RxFaces() {
 
 /* ---------------- Tunnel of market ideas ---------------- */
 const TILES: { t: string; img?: string; v?: string; s?: string }[] = [
-  { t: 'Miami home prices', img: 'villa.webp', v: '454.64' }, { t: 'Rent of primary residence', s: 'BLS CPI · monthly' },
-  { t: 'Miami ÷ New York', img: 'deco.webp', v: '1.292' }, { t: 'Housing starts', img: 'frame.webp', v: '1.19M' },
-  { t: 'Days on market', s: 'Realtor.com · monthly' }, { t: 'Luxury condo prices', img: 'condo.webp' },
-  { t: '30Y mortgage rate', img: 'porch.webp', v: '7.15%' }, { t: 'Building permits', s: 'Census · monthly' },
-  { t: 'Coastal insurance costs', img: 'coast-poster.webp' }, { t: 'Miami-Dade listings', img: 'keys.webp', v: '17,799' },
+  { t: 'California permits', img: 'ca-build.webp', v: '102,163' }, { t: 'Rent of primary residence', s: 'BLS CPI · monthly' },
+  { t: 'CA ÷ NY permits', img: 'ny-brownstones.webp', v: '2.67' }, { t: 'New York permits', img: 'frame.webp', v: '38,266' },
+  { t: 'Building costs', s: 'BLS PPI · monthly' }, { t: 'California home prices', img: 'ca-homes.webp' },
+  { t: '30Y mortgage rate', img: 'porch.webp', v: '7.15%' }, { t: 'Construction jobs', s: 'BLS · monthly' },
+  { t: 'Housing starts', img: 'construction-poster.webp' }, { t: 'New York home prices', img: 'ny-brownstones.webp' },
   { t: 'Office vacancy', img: 'nyc-poster.webp' }, { t: 'Homeownership rate', s: 'Census · quarterly' },
-  { t: 'New construction', img: 'construction-poster.webp' }, { t: 'Suburban home prices', img: 'suburbs-poster.webp' },
-  { t: 'Rental vacancy rate', s: 'Census · quarterly' }, { t: 'Condo inventory', img: 'condos-poster.webp' },
+  { t: 'New construction', img: 'ca-build.webp' }, { t: 'Suburban home prices', img: 'suburbs-poster.webp' },
+  { t: 'Rental vacancy rate', s: 'Census · quarterly' }, { t: 'Condo inventory', img: 'condo.webp' },
 ];
 function Tile({ x }: { x: (typeof TILES)[number] }) {
   if (!x.img) return <div className="rx-tile rx-tile--txt"><b>{x.t}</b><span>{x.s}</span></div>;
@@ -224,16 +225,16 @@ export function RxTunnel() {
 
 /* ---------------- Accordions ---------------- */
 const FAQ: [string, string][] = [
-  ['What is a real estate market on Dexetera?', 'A futures market on one housing number, such as a city’s home price index or the 30-year mortgage rate. You go long if you think the number will rise and short if you think it will fall. When the market ends, it settles on the value its public source reports.'],
+  ['What is a real estate market on Dexetera?', 'A futures market on one housing number, such as a state’s building permits or home price index or the 30-year mortgage rate. You go long if you think the number will rise and short if you think it will fall. When the market ends, it settles on the value its public source reports.'],
   ['Do I need to own property?', 'No. You trade the number, not a house. Nothing is bought, sold or rented.'],
   ['Who can create a market?', 'Anyone. Pick the number, point to the public source that reports it, set the end date and launch. Dexetera’s AI helps find sources and write the rules.'],
   ['How does a market settle?', 'At the end date the value is read from the source named in the market and archived. The result goes on-chain through UMA’s optimistic oracle, where anyone can dispute a wrong answer during a challenge window.'],
-  ['Can I combine two numbers?', 'Yes. Formula markets combine up to 12 inputs with +, −, ×, ÷ and more. Miami home prices divided by New York home prices is one formula market.'],
+  ['Can I combine two numbers?', 'Yes. Formula markets combine up to 12 inputs with +, −, ×, ÷ and more. California permits divided by New York permits is one formula market.'],
   ['Can it protect my home or my project?', 'A city-wide index tracks the market, not your specific property, so it will not move exactly like one home or one development. How useful a market is as protection depends on how closely your exposure follows its index.'],
   ['What does it cost?', 'A small fee on every trade. Part of it goes to the person who created the market.'],
 ];
 const STEPS: [string, string][] = [
-  ['Pick a number', 'A price index, a rate, a count of listings, or a formula that combines several.'],
+  ['Pick a number', 'A price index, a rate, a count of permits, or a formula that combines several.'],
   ['Point to its source', 'Any public page that publishes the number. AI suggests sources and checks the value.'],
   ['Set the rules', 'Name the market, choose the end date and how it settles. Everything is written into the market.'],
   ['Launch and trade', 'Your market is open to anyone to go long or short, and you earn a share of every trade fee.'],
@@ -334,7 +335,7 @@ export function RxConversion() {
 /* ---------------- Footer ---------------- */
 export function RxFooter() {
   const cols: [string, [string, string, boolean?][]][] = [
-    ['Markets', [['Home prices', '#corners'], ['Listings', '#corners'], ['Mortgage rates', '#corners'], ['Rent', '#corners'], ['Construction', '#corners'], ['City vs city', '#corners']]],
+    ['Markets', [['Home prices', '#corners'], ['Permits', '#corners'], ['Mortgage rates', '#corners'], ['Rent', '#corners'], ['Construction', '#corners'], ['State vs state', '#corners']]],
     ['App', [['Launch app', 'https://dexetera.xyz'], ['Create a market', APP_CREATE], ['Explore markets', APP_EXPLORE]]],
     ['Dexetera', [['Home', '/', true], ['Inside Look', '/inside-look'], ['Whitepaper', '/whitepaper'], ['Team', '/team'], ['Contact', '/contact']]],
     ['Follow', [['X', 'https://x.com/dexeteralabs']]],
@@ -352,7 +353,7 @@ export function RxFooter() {
           ))}
         </div>
         <div className="rx-foot__fine">
-          <p>Market cards and figures show examples of markets that can be created on Dexetera. Index values are the latest published on FRED (Federal Reserve Bank of St. Louis) as of December 19, 2026, from S&amp;P Cotality Case-Shiller, Realtor.com, Freddie Mac and the U.S. Census Bureau. Video footage from Pexels.</p>
+          <p>Market cards and figures show examples of markets that can be created on Dexetera. Figures are annual values for 2025 published on FRED (Federal Reserve Bank of St. Louis) as of December 19, 2026, from the U.S. Census Bureau (building permits), the Bureau of Labor Statistics (construction employment), the Federal Housing Finance Agency (home prices) and Freddie Mac (mortgage rate). Chart motion after the first draw is illustrative. Images are illustrative. Video footage from Pexels.</p>
           <span>© 2026 Dexetera</span>
         </div>
       </div>

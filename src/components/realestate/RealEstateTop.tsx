@@ -192,16 +192,15 @@ export function RxStats() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  // Latest FRED values as of 2026-12-19 (see realEstateSeries.ts):
-  // ACTLISCOUUS Nov 2026 = 1,161,659; MORTGAGE30US 2026-12-17 = 7.15; MEDLISPRI12086 Nov 2026 = 589,900.
+  // Annual values for 2025 from FRED (see realEstateSeries.ts): CA permits 102,163; NY permits 38,266; ratio 2.67.
   const stats = [
-    { v: '1.16', pre: '', suf: 'M', l: 'Homes for sale in the U.S.', s: 'Realtor.com, Nov 2026' },
-    { v: '7.15', pre: '', suf: '%', l: '30-year fixed mortgage rate', s: 'Freddie Mac, Dec 17, 2026' },
-    { v: '590', pre: '$', suf: 'K', l: 'Miami-Dade median list price', s: 'Realtor.com, Nov 2026' },
+    { v: '102,163', pre: '', suf: '', l: 'California building permits', s: 'Census via FRED, 2025' },
+    { v: '38,266', pre: '', suf: '', l: 'New York building permits', s: 'Census via FRED, 2025' },
+    { v: '2.67', pre: '', suf: '×', l: 'California permits per New York permit', s: 'Census via FRED, 2025' },
   ];
   return (
     <section className="rx-stats" ref={ref}>
-      <p className="rx-stats__lead">Housing runs on numbers. Every one of them moves, and on Dexetera each one can become a market.</p>
+      <p className="rx-stats__lead">What gets built runs on numbers. Every one of them moves, and on Dexetera each one can become a market.</p>
       <div className="rx-stats__row">
         {stats.map((s, i) => (
           <div key={s.l}>
@@ -227,22 +226,22 @@ const UiRows = ({ rows, style }: { rows: [string, string][]; style: React.CSSPro
 );
 
 const SLIDES: Slide[] = [
-  { tab: 'Home prices', h: 'Trade where prices go', p: "Take a view on a city's home price index, up or down, without buying or selling a house.", great: 'Great for: Homeowners · Future buyers · Traders', img: 'villa.webp',
-    ui: <><UiTicket k="Miami home prices · Long" v="$500.00" btn="Place order" style={{ left: '7%', top: '46%', width: 170 }} /><UiRows rows={[['Index', 'Case-Shiller'], ['Settles on', 'Public data'], ['Side', 'Long / Short']]} style={{ right: '7%', top: '52%', width: 200 }} /></> },
-  { tab: 'Listings', h: 'Trade inventory', p: 'Active listings show how much supply sits on the market. Make a market on the count, county by county.', great: 'Great for: Agents · Brokers · Developers', img: 'keys.webp',
-    ui: <UiRows rows={[['Miami-Dade', '17,799'], ['Broward', 'Create'], ['Palm Beach', 'Create']]} style={{ right: '8%', top: '48%', width: 210 }} /> },
-  { tab: 'Mortgage rates', h: 'Trade the rate', p: 'The 30-year fixed rate shapes every purchase. Make a market on where it prints next.', great: 'Great for: Buyers · Lenders · Builders', img: 'porch.webp',
+  { tab: 'Permits', h: 'Trade what gets approved', p: 'Building permits show how much new housing a state signs off on. Make a market on the annual count, state by state.', great: 'Great for: Developers · Builders · Lenders', img: 'ca-build.webp',
+    ui: <><UiTicket k="California permits · Long" v="102,163" btn="Place order" style={{ left: '7%', top: '46%', width: 170 }} /><UiRows rows={[['Source', 'Census'], ['Settles', 'Annually'], ['Side', 'Long / Short']]} style={{ right: '7%', top: '52%', width: 200 }} /></> },
+  { tab: 'Construction jobs', h: 'Trade the labor behind the build', p: 'Construction employment shows how many crews are working. Take a view on the annual average.', great: 'Great for: Developers · Contractors · Suppliers', img: 'frame.webp',
+    ui: <UiRows rows={[['California', '893K'], ['New York', 'Create'], ['Source', 'BLS']]} style={{ right: '8%', top: '48%', width: 210 }} /> },
+  { tab: 'State vs state', h: 'Trade one state against another', p: 'Formula markets divide one number by another. California permits against New York permits becomes a single number.', great: 'Great for: Developers · Investors · Traders', img: 'ny-brownstones.webp',
+    ui: <UiRows rows={[['A', 'California permits'], ['B', 'New York permits'], ['Formula', 'A ÷ B']]} style={{ right: '8%', top: '50%', width: 220 }} /> },
+  { tab: 'Home prices', h: 'Trade where prices go', p: "Take a view on a state's home price index, up or down, without buying or selling a house.", great: 'Great for: Homeowners · Future buyers · Traders', img: 'ca-homes.webp',
+    ui: <><UiTicket k="New York home prices · Long" v="1,124" btn="Place order" style={{ left: '7%', top: '46%', width: 170 }} /><UiRows rows={[['Index', 'FHFA'], ['Settles on', 'Public data'], ['Side', 'Long / Short']]} style={{ right: '7%', top: '52%', width: 200 }} /></> },
+  { tab: 'Mortgage rates', h: 'Trade the rate', p: 'The 30-year fixed rate shapes project financing and every purchase. Make a market on where it prints next.', great: 'Great for: Developers · Lenders · Buyers', img: 'porch.webp',
     ui: <UiTicket k="30Y fixed · Short" v="7.15%" btn="Trade the rate" style={{ left: '8%', top: '50%', width: 170 }} /> },
+  { tab: 'Building costs', h: 'Trade the cost to build', p: 'Material prices decide what a project costs. If a public source reports it, it can settle a market.', great: 'Great for: Developers · Contractors · Suppliers', img: 'construction-poster.webp',
+    ui: <UiTicket k="Building materials · Short" v="Your idea" btn="Build with AI" style={{ right: '8%', top: '48%', width: 170 }} /> },
   { tab: 'Rent', h: 'Trade rent', p: 'Rent indexes track what tenants pay. Landlords and renters sit on opposite sides of the same number.', great: 'Great for: Renters · Landlords · Property managers', img: 'condo.webp',
     ui: <UiRows rows={[['Rent index', 'BLS CPI'], ['Landlord view', 'Long'], ['Renter view', 'Short']]} style={{ left: '8%', top: '50%', width: 210 }} /> },
-  { tab: 'Construction', h: 'Trade the build', p: 'Housing starts and building costs decide what gets built. Turn each one into a market.', great: 'Great for: Developers · Contractors · Suppliers', img: 'frame.webp',
-    ui: <UiTicket k="U.S. housing starts" v="1.19M" btn="Create market" style={{ right: '8%', top: '48%', width: 170 }} /> },
-  { tab: 'City vs city', h: 'Trade one city against another', p: 'Formula markets divide one index by another. Miami against New York becomes a single number.', great: 'Great for: Relocators · Investors · Traders', img: 'deco.webp',
-    ui: <UiRows rows={[['A', 'Miami index'], ['B', 'New York index'], ['Formula', 'A ÷ B']]} style={{ right: '8%', top: '50%', width: 200 }} /> },
   { tab: 'Commercial', h: 'Trade commercial space', p: 'Vacancy, rent per square foot, cap rates. If a public source reports it, it can settle a market.', great: 'Great for: Landlords · Tenants · Analysts', img: 'nyc-poster.webp',
     ui: <UiTicket k="Office vacancy · Long" v="Your idea" btn="Build with AI" style={{ left: '8%', top: '50%', width: 170 }} /> },
-  { tab: 'Insurance', h: 'Trade the cost of protection', p: 'Home insurance costs keep climbing in coastal states. Track a published insurance price index and take a side.', great: 'Great for: Homeowners · Insurers · Coastal investors', img: 'coast-poster.webp',
-    ui: <UiRows rows={[['Index', 'Insurance CPI'], ['Region', 'U.S.'], ['Side', 'Long / Short']]} style={{ right: '8%', top: '52%', width: 200 }} /> },
 ];
 
 export function RxCorners() {
