@@ -114,9 +114,9 @@ export function RxHero() {
         <div className="rx-hero__shade" />
         <div className="rx-hero__copy rx-wrap">
           <h1 className="rx-hero__h1 rx-display">
-            {['Real', 'estate,'].map((w, i) => <span key={w} className="w" style={{ animationDelay: `${0.1 + i * 0.12}s` }}>{w}&nbsp;</span>)}
+            {['Real', 'Estate'].map((w, i) => <span key={w} className="w" style={{ animationDelay: `${0.1 + i * 0.12}s` }}>{w}&nbsp;</span>)}
             <br />
-            {['made', 'tradable'].map((w, i) => <span key={w} className="w" style={{ animationDelay: `${0.34 + i * 0.12}s` }}>{w}{i === 0 ? '\u00a0' : ''}</span>)}
+            {['Derivatives'].map((w, i) => <span key={w} className="w" style={{ animationDelay: `${0.34 + i * 0.12}s` }}>{w}</span>)}
           </h1>
           <div className="rx-hero__cta">
             <a className="rx-btn" href={APP_CREATE}>Create a market <span className="rx-arrow"><ArrowRight size={16} /></span></a>
