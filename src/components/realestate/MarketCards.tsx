@@ -278,10 +278,10 @@ function CardNYPrices() {
 }
 
 export const HERO_MARKETS = [
-  { key: 'ratio', label: 'California ÷ New York building permits', video: 'nyc', Card: CardRatio },
-  { key: 'capermits', label: 'California building permits', video: 'suburbs', Card: CardCAPermits },
-  { key: 'nypermits', label: 'New York building permits', video: 'construction', Card: CardNYPermits },
-  { key: 'jobs', label: 'California construction jobs', video: 'construction', Card: CardJobs },
-  { key: 'cahpi', label: 'California home prices', video: 'suburbs', Card: CardCAPrices },
-  { key: 'nyhpi', label: 'New York home prices', video: 'nyc', Card: CardNYPrices },
+  { key: 'ratio', label: 'California ÷ New York building permits', video: 'miami-coast', Card: CardRatio },
+  { key: 'capermits', label: 'California building permits', video: 'miami-dusk', Card: CardCAPermits },
+  { key: 'nypermits', label: 'New York building permits', video: 'miami-beach', Card: CardNYPermits },
+  { key: 'jobs', label: 'California construction jobs', video: 'miami-dusk', Card: CardJobs },
+  { key: 'cahpi', label: 'California home prices', video: 'miami-beach', Card: CardCAPrices },
+  { key: 'nyhpi', label: 'New York home prices', video: 'miami-coast', Card: CardNYPrices },
 ];
