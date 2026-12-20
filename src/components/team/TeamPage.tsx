@@ -279,7 +279,6 @@ export default function TeamPage() {
             ))}
           </div>
 
-          <TeamCarousel />
 
           <div className="strip">
             <div>
