@@ -34,3 +34,22 @@
   .dxc-m { font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .dxc-panel, .dxc-bubble { transition: none; } }
+/* Proactive nudge + trade box */
+.dxc-nudge::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--g); animation: dxc-ping 1.6s ease-out infinite; }
+@keyframes dxc-ping { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+.dxc-tb { position: relative; align-self: stretch; padding: 10px 12px 8px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.dxc-tb-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; color: #a8a8b0; margin-bottom: 6px; }
+.dxc-tb-top i { font-style: normal; transition: color .4s; }
+.dxc-tb svg { display: block; width: 100%; height: 96px; }
+.dxc-tb-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 12px 2px currentColor; pointer-events: none; transition: background .4s; }
+.dxc-tb-btns { display: flex; gap: 8px; margin-top: 8px; }
+.dxc-tb-btns button { flex: 1; height: 36px; border-radius: 9px; border: 1px solid transparent; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; transition: transform .15s, box-shadow .25s, opacity .25s; }
+.dxc-long { background: #16a34a; } .dxc-short { background: #dc2626; }
+.dxc-tb-btns button:active { transform: scale(.97); }
+.dxc-tb-btns button.on { box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 18px currentColor; animation: dxc-pop .5s; }
+.dxc-tb[data-dir="up"] .dxc-short, .dxc-tb[data-dir="down"] .dxc-long { opacity: .55; }
+@keyframes dxc-pop { 40% { transform: scale(1.04); } }
+.dxc-tb-note { margin: 6px 0 0; font-size: 10.5px; color: #8d8d94; text-align: center; min-height: 14px; }
+@media (max-width: 640px) { .dxc-panel { height: min(62vh, 480px); } .dxc-tb svg { height: 80px; } }
+.dxc-tb-chart { position: relative; }
+.dxc-tb-chart svg { overflow: visible; }
