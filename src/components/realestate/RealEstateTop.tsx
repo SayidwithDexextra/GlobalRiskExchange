@@ -121,7 +121,7 @@ export function RxHero() {
           <div className="rx-hero__cta">
             <a className="rx-btn" href={APP_CREATE}>Create a market <span className="rx-arrow"><ArrowRight size={16} /></span></a>
           </div>
-          <p className="rx-hero__sub">Trade any housing number long or short. No property required.</p>
+          <p className="rx-hero__sub">Hedge Portfolio Risk with Real Estate Derivatives.</p>
         </div>
 
         <div className={`rx-car${entering ? ' is-entering' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Real estate markets you can create">
