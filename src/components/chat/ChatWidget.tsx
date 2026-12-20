@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { LiquidOrb } from './LiquidOrb';
 import './chat.css';
 
 type Dir = 'flat' | 'up' | 'down';
@@ -167,7 +168,7 @@ export default function ChatWidget() {
     <div className="dxc" data-open={open ? '1' : '0'}>
       <section className="dxc-panel" role="dialog" aria-label="Ask Dexetera" aria-hidden={!open}>
         <header className="dxc-head">
-          <span className="dxc-dot" aria-hidden="true" />
+          <LiquidOrb size={30} halo={false} className="dxc-hd-orb" />
           <b>Global Risk Exchange</b>
           <button type="button" className="dxc-x" aria-label="Close chat" onClick={() => setOpen(false)}>
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -196,7 +197,7 @@ export default function ChatWidget() {
         <p className="dxc-note">AI answers can be wrong. Not financial advice.</p>
       </section>
       <button type="button" className={`dxc-bubble${nudge ? ' dxc-nudge' : ''}`} aria-label={open ? 'Close chat' : 'Open chat'} aria-expanded={open} onClick={toggle}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor" /><circle cx="9" cy="9.5" r="1.1" fill="#0a0a0b" /><circle cx="12" cy="9.5" r="1.1" fill="#0a0a0b" /><circle cx="15" cy="9.5" r="1.1" fill="#0a0a0b" /></svg>
+        <LiquidOrb size={64} speed={1} halo={false} />
       </button>
     </div>
   );
