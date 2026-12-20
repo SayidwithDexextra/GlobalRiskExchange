@@ -277,6 +277,51 @@ function CardNYPrices() {
   );
 }
 
+/* 7. Construction materials cost: cream */
+function CardMaterials() {
+  const p = latest('MATERIALS_PPI');
+  return (
+    <div className="mk mk--cream">
+      <div className="mk__bar"><span>building cost</span><b>US·MATERIALS</b><span>long ↗</span></div>
+      <div className="mk__title" style={{ fontSize: 64, top: 44 }}>MATERIALS</div>
+      <img className="mk__img" src="/real-estate/frame.webp" alt="" />
+      <div className="mk__l">Cost of materials and components for construction<br />Producer price index, annual average<br /><br />Source: BLS via FRED · {yearLabel(p.date)}</div>
+      <div className="mk__r"><span className="mk__num">{p.value.toFixed(1)}</span></div>
+      <MarketLayer id="MATERIALS_PPI" fmt={(v) => v.toFixed(1)} tone={{ line: "#8a5a2b", ink: "#15110d", bar: "rgba(234,223,206,.92)", border: "rgba(21,17,13,.22)" }} />
+    </div>
+  );
+}
+
+/* 8. Lumber cost: orange */
+function CardLumber() {
+  const p = latest('LUMBER_PPI');
+  return (
+    <div className="mk mk--orange">
+      <div className="mk__bar"><span>building cost</span><b>US·LUMBER</b><span>market ↗</span></div>
+      <div className="mk__title">Lumber<br />Cost</div>
+      <img className="mk__img" src="/real-estate/ca-build.webp" alt="" />
+      <div className="mk__big"><span className="mk__num">{p.value.toFixed(1)}</span><small>Lumber and wood products price index. BLS via FRED, {yearLabel(p.date)}</small></div>
+      <MarketLayer id="LUMBER_PPI" fmt={(v) => v.toFixed(1)} top={150} bottom={222} tone={{ line: "#110904", ink: "#110904", bar: "rgba(255,91,31,.9)", border: "rgba(17,9,4,.25)" }} />
+    </div>
+  );
+}
+
+/* 9. California ÷ New York construction wages: split */
+function CardWageRatio() {
+  const p = latest('WAGE_RATIO');
+  return (
+    <div className="mk mk--split">
+      <div className="mk__bar" style={{ color: '#fff' }}><span>formula market</span><b>CA ÷ NY·BUILD WAGES</b><span>A ÷ B</span></div>
+      <div className="mk__half" style={{ left: 0 }}><img src="/real-estate/ca-build.webp" alt="" /></div>
+      <div className="mk__half" style={{ right: 0 }}><img src="/real-estate/frame.webp" alt="" /></div>
+      <div className="mk__city" style={{ left: 20 }}>California</div>
+      <div className="mk__city" style={{ right: 20 }}>New York</div>
+      <div className="mk__div"><div><span className="mk__num">{p.value.toFixed(3)}</span><small>Construction wages, CA ÷ NY</small><small>{yearLabel(p.date)}</small></div></div>
+      <MarketLayer id="WAGE_RATIO" fmt={(v) => v.toFixed(3)} top={70} bottom={260} tone={{ line: "#ffffff", ink: "#ffffff", bar: "rgba(10,10,11,.62)", border: "rgba(255,255,255,.2)" }} />
+    </div>
+  );
+}
+
 export const HERO_MARKETS = [
   { key: 'ratio', label: 'California ÷ New York building permits', video: 'miami-coast', Card: CardRatio },
   { key: 'capermits', label: 'California building permits', video: 'miami-dusk', Card: CardCAPermits },
@@ -284,4 +329,7 @@ export const HERO_MARKETS = [
   { key: 'jobs', label: 'California construction jobs', video: 'miami-dusk', Card: CardJobs },
   { key: 'cahpi', label: 'California home prices', video: 'miami-beach', Card: CardCAPrices },
   { key: 'nyhpi', label: 'New York home prices', video: 'miami-coast', Card: CardNYPrices },
+  { key: 'materials', label: 'Construction materials cost', video: 'miami-dusk', Card: CardMaterials },
+  { key: 'lumber', label: 'Lumber cost', video: 'miami-beach', Card: CardLumber },
+  { key: 'wages', label: 'California ÷ New York construction wages', video: 'miami-coast', Card: CardWageRatio },
 ];
