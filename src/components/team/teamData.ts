@@ -10,6 +10,7 @@ export type TeamMember = {
   role: string; // shown in mono caps
   bio: string;
   tags: string[];
+  founder?: boolean; // shown in the founders section instead of the carousel
   photo?: string;
   cardPhoto?: string; // portrait crop used by the carousel (falls back to photo)
   links: TeamLink[];
@@ -20,6 +21,7 @@ export const TEAM: TeamMember[] = [
     initials: "SM",
     name: "Sayid M.",
     role: "FOUNDER & CEO",
+    founder: true,
     photo: "/team/sayid.jpg",
     bio: "Sayid is breaking risk out of the silos of traditional banks. Dexetera extends the major contracts that run global finance into a permissionless, on-chain marketplace where anyone can price and hedge any measurable risk, from El Niño to GPU rental rates. He leads the engineering behind the platform. Before Dexetera he founded GPlay Studios, a play-to-earn blockchain game studio, and built Web3 commerce infrastructure and Ethereum smart contracts as a full-stack engineer at Mueshi Global. He is also an eMerge Americas Hackathon winner.",
     tags: ["eMerge Americas", "GPlay Studios", "Mueshi Global"],
@@ -42,9 +44,10 @@ export const TEAM: TeamMember[] = [
   {
     initials: "MB",
     name: "Marc B.",
-    role: "ADVISOR",
+    role: "CO-FOUNDER",
+    founder: true,
     photo: "/team/marc.jpg",
-    bio: "Marc has spent nearly three decades turning new technology into Miami companies. He built Digiport, an early data center and hosting provider, launched the Incubate Miami accelerator in 2009, and co-founded Itopia and the boat rental marketplace Boatsetter. Today he is founder and CEO of Blackdove, the digital art platform, and Media Distribution Exchange. A Penn economics graduate and CPA, he brings an operator's discipline to Dexetera.",
+    bio: "Marc has spent nearly three decades turning new technology into Miami companies. He built Digiport, an early data center and hosting provider, launched the Incubate Miami accelerator in 2009, and co-founded Itopia and the boat rental marketplace Boatsetter. Today he is founder and CEO of Blackdove, the digital art platform, and Media Distribution Exchange. A Penn economics graduate and CPA, as co-founder he brings an operator's discipline to Dexetera.",
     tags: ["Blackdove", "MDX", "Boatsetter", "Itopia", "Incubate Miami"],
     links: [
       { kind: "linkedin", href: "https://www.linkedin.com/in/marcbillings", label: "Marc Billings on LinkedIn" },
@@ -74,3 +77,6 @@ export const TEAM: TeamMember[] = [
     ],
   },
 ];
+
+export const FOUNDERS = TEAM.filter((m) => m.founder);
+export const CAROUSEL = TEAM.filter((m) => !m.founder);
