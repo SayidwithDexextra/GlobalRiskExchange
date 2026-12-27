@@ -279,6 +279,26 @@ export default function TeamPage() {
             ))}
           </div>
 
+          <div className="fo" aria-label="Team, advisors and investors">
+            {TEAM.map((m) => (
+              <article className="fo-card" key={m.name}>
+                {m.photo && <img src={m.photo} alt={`Photo of ${m.name}`} draggable={false} />}
+                <div className="fo-body">
+                  <span className="role"><i aria-hidden="true" />{m.role}</span>
+                  <h2>{m.name}</h2>
+                  <p>{m.bio}</p>
+                  <div className="tc-foot">
+                    <div className="tags">{m.tags.map((tg) => <span className="tag" key={tg}>{tg}</span>)}</div>
+                    <div className="soc">
+                      {m.links.map((l) => (
+                        <a key={l.href} href={l.href} aria-label={l.label} target="_blank" rel="noopener noreferrer"><SocialIcon kind={l.kind} /></a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
 
           <div className="strip">
             <div>
